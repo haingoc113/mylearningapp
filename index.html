@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Streaks learning - Nền tảng học tập đa môn</title>
+	<link rel="manifest" href="manifest.json">
+	<meta name="theme-color" content="#2563eb">
+	<style>
+		:root {
+			--bg: #f4f7fb;
+			--surface: #ffffff;
+			--surface-soft: #eef4ff;
+			--text: #1f2937;
+			--muted: #64748b;
+			--line: #dbe4f0;
+			--primary: #2563eb;
+			--primary-dark: #1d4ed8;
+			--accent: #0f766e;
+			--warning: #b45309;
+			--danger: #dc2626;
+			--success: #16a34a;
+			--shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+			--radius: 8px;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: "Segoe UI", Arial, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			min-height: 100vh;
+		}
+
+		button, input, select, textarea {
+			font: inherit;
+		}
+
+		button {
+			border: 0;
+			cursor: pointer;
+		}
+
+		.page {
+			display: none;
+		}
+
+		.page.active {
+			display: block;
+		}
+
+		.auth-shell {
+			min-height: 100vh;
+			display: grid;
+			grid-template-columns: 1.1fr 0.9fr;
+			background: linear-gradient(120deg, #0f766e 0%, #2563eb 55%, #7c3aed 100%);
+		}
+
+		.auth-hero {
+			color: white;
+			padding: 64px;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			gap: 28px;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.brand {
+			font-size: 42px;
+			font-weight: 800;
+			letter-spacing: 0;
+		}
+
+		.auth-hero .brand {
+			font-size: clamp(48px, 8vw, 92px);
+			line-height: 0.95;
+			max-width: 720px;
+			text-shadow: 0 14px 34px rgba(15, 23, 42, 0.26);
+			animation: heroTitleIn 900ms ease-out both, heroFloat 4.8s ease-in-out 1s infinite;
+			position: relative;
+			z-index: 1;
+		}
+
+		.auth-hero::before,
+		.auth-hero::after {
+			content: "";
+			position: absolute;
+			border-radius: 999px;
+			pointer-events: none;
+			opacity: 0.34;
+			filter: blur(2px);
+			animation: heroDrift 8s ease-in-out infinite alternate;
+		}
+
+		.auth-hero::before {
+			width: 260px;
+			height: 260px;
+			background: rgba(20, 184, 166, 0.5);
+			left: -70px;
+			top: 12%;
+		}
+
+		.auth-hero::after {
+			width: 340px;
+			height: 340px;
+			background: rgba(255, 255, 255, 0.16);
+			right: -110px;
+			bottom: 6%;
+			animation-delay: -2s;
+		}
+
+		@keyframes heroTitleIn {
+			from {
+				opacity: 0;
+				transform: translateY(22px) scale(0.97);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
+		@keyframes heroFloat {
+			0%, 100% {
+				transform: translateY(0);
+			}
+			50% {
+				transform: translateY(-10px);
+			}
+		}
+
+		@keyframes heroDrift {
+			from {
+				transform: translate3d(0, 0, 0) scale(1);
+			}
+			to {
+				transform: translate3d(34px, -24px, 0) scale(1.08);
+			}
+		}
+
+		.auth-hero p {
+			max-width: 620px;
+			font-size: 18px;
+			line-height: 1.7;
+			color: rgba(255,255,255,0.88);
+		}
+
+		.hero-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 14px;
+			max-width: 700px;
+		}
+
+		.hero-item {
+			background: rgba(255,255,255,0.14);
+			border: 1px solid rgba(255,255,255,0.24);
+			border-radius: var(--radius);
+			padding: 16px;
+			backdrop-filter: blur(10px);
+		}
+
+		.hero-item strong {
+			display: block;
+			margin-bottom: 6px;
+		}
+
+		.auth-panel {
+			background: var(--surface);
+			margin: 36px;
+			border-radius: 12px;
+			box-shadow: var(--shadow);
+			padding: 34px;
+			align-self: center;
+		}
+
+		.auth-tabs {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 8px;
+			background: #eef2f7;
+			padding: 6px;
+			border-radius: var(--radius);
+			margin-bottom: 26px;
+		}
+
+		.auth-tabs button,
+		.segment button,
+		.tabbar button {
+			padding: 11px 12px;
+			border-radius: 6px;
+			background: transparent;
+			color: var(--muted);
+			font-weight: 700;
+		}
+
+		.auth-tabs button.active,
+		.segment button.active,
+		.tabbar button.active {
+			background: var(--surface);
+			color: var(--primary);
+			box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+		}
+
+		.form {
+			display: none;
+		}
+
+		.form.active {
+			display: block;
+		}
+
+		.form h2 {
+			font-size: 26px;
+			margin-bottom: 8px;
+		}
+
+		.form-note {
+			color: var(--muted);
+			line-height: 1.5;
+			margin-bottom: 22px;
+		}
+
+		.field {
+			margin-bottom: 16px;
+		}
+
+		label {
+			display: block;
+			font-weight: 700;
+			margin-bottom: 7px;
+		}
+
+		input, select, textarea {
+			width: 100%;
+			padding: 12px 13px;
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			background: white;
+			color: var(--text);
+			outline: none;
+		}
+
+		input:focus, select:focus, textarea:focus {
+			border-color: var(--primary);
+			box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			padding: 12px 16px;
+			border-radius: var(--radius);
+			font-weight: 800;
+			background: var(--primary);
+			color: white;
+		}
+
+		.btn:hover {
+			background: var(--primary-dark);
+		}
+
+		.btn.secondary {
+			background: #e2e8f0;
+			color: var(--text);
+		}
+
+		.btn.secondary:hover {
+			background: #cbd5e1;
+		}
+
+		.btn.danger {
+			background: var(--danger);
+		}
+
+		.btn.success {
+			background: var(--success);
+		}
+
+		.full {
+			width: 100%;
+		}
+
+		.hint {
+			margin-top: 16px;
+			padding: 13px;
+			border-radius: var(--radius);
+			background: #fff7ed;
+			color: #7c2d12;
+			font-size: 14px;
+			line-height: 1.5;
+			border: 1px solid #fed7aa;
+		}
+
+		.message {
+			display: none;
+			padding: 12px;
+			border-radius: var(--radius);
+			margin-bottom: 16px;
+			font-weight: 700;
+		}
+
+		.message.show {
+			display: block;
+		}
+
+		.message.error {
+			background: #fee2e2;
+			color: #991b1b;
+		}
+
+		.message.ok {
+			background: #dcfce7;
+			color: #166534;
+		}
+
+		.app-shell {
+			min-height: 100vh;
+			display: grid;
+			grid-template-columns: 280px 1fr;
+		}
+
+		.sidebar {
+			background: #0f172a;
+			color: white;
+			padding: 24px;
+			display: flex;
+			flex-direction: column;
+			gap: 22px;
+			position: sticky;
+			top: 0;
+			height: 100vh;
+		}
+
+		.sidebar .brand {
+			font-size: 24px;
+		}
+
+		.profile {
+			background: rgba(255,255,255,0.08);
+			border: 1px solid rgba(255,255,255,0.12);
+			border-radius: var(--radius);
+			padding: 14px;
+		}
+
+		.profile strong {
+			display: block;
+			margin-bottom: 5px;
+		}
+
+		.profile span {
+			color: #cbd5e1;
+			font-size: 14px;
+		}
+
+		.nav-group {
+			display: grid;
+			gap: 8px;
+		}
+
+		.nav-btn {
+			text-align: left;
+			padding: 12px;
+			border-radius: var(--radius);
+			background: transparent;
+			color: #cbd5e1;
+			font-weight: 700;
+		}
+
+		.nav-btn.active,
+		.nav-btn:hover {
+			background: rgba(255,255,255,0.12);
+			color: white;
+		}
+
+		.sidebar-footer {
+			margin-top: auto;
+			display: grid;
+			gap: 10px;
+		}
+
+		.security-mini {
+			font-size: 13px;
+			line-height: 1.5;
+			color: #cbd5e1;
+			background: rgba(255,255,255,0.08);
+			border-radius: var(--radius);
+			padding: 12px;
+		}
+
+		main {
+			padding: 28px;
+			min-width: 0;
+		}
+
+		.topbar {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 16px;
+			margin-bottom: 22px;
+		}
+
+		.topbar h1 {
+			font-size: 30px;
+			margin-bottom: 4px;
+		}
+
+		.topbar p {
+			color: var(--muted);
+		}
+
+		.toolbar {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+
+		.subject-strip {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 14px;
+			margin-bottom: 18px;
+		}
+
+		.subject-card {
+			background: var(--surface);
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			padding: 16px;
+			box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+			cursor: pointer;
+		}
+
+		.subject-card.active {
+			border-color: var(--primary);
+			box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+		}
+
+		.subject-card h3 {
+			font-size: 17px;
+			margin-bottom: 12px;
+		}
+
+		.progress-track {
+			height: 9px;
+			background: #e2e8f0;
+			border-radius: 999px;
+			overflow: hidden;
+		}
+
+		.progress-fill {
+			height: 100%;
+			background: linear-gradient(90deg, var(--accent), var(--primary));
+			width: 0;
+		}
+
+		.metric-row {
+			display: flex;
+			justify-content: space-between;
+			gap: 10px;
+			margin-top: 10px;
+			color: var(--muted);
+			font-size: 14px;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 16px;
+		}
+
+		.grid.two {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.card {
+			background: var(--surface);
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			padding: 18px;
+			box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+		}
+
+		.card h2, .card h3 {
+			margin-bottom: 10px;
+		}
+
+		.card p {
+			color: var(--muted);
+			line-height: 1.55;
+		}
+
+		.stat-number {
+			font-size: 34px;
+			font-weight: 850;
+			color: var(--primary);
+		}
+
+		.tabbar {
+			display: inline-grid;
+			grid-auto-flow: column;
+			gap: 6px;
+			background: #e2e8f0;
+			padding: 6px;
+			border-radius: var(--radius);
+			margin-bottom: 16px;
+			max-width: 100%;
+			overflow-x: auto;
+		}
+
+		.view {
+			display: none;
+		}
+
+		.view.active {
+			display: block;
+		}
+
+		.script-card {
+			display: flex;
+			flex-direction: column;
+			gap: 13px;
+			min-height: 260px;
+		}
+
+		.badges {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 7px;
+		}
+
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 5px 9px;
+			border-radius: 999px;
+			background: #e0f2fe;
+			color: #075985;
+			font-size: 12px;
+			font-weight: 800;
+		}
+
+		.badge.green {
+			background: #dcfce7;
+			color: #166534;
+		}
+
+		.badge.orange {
+			background: #ffedd5;
+			color: #9a3412;
+		}
+
+		.lesson-shell {
+			display: grid;
+			grid-template-columns: 1fr 340px;
+			gap: 16px;
+		}
+
+		.lesson-step {
+			min-height: 360px;
+		}
+
+		.lesson-step h2 {
+			margin-bottom: 14px;
+		}
+
+		.lesson-step .content {
+			font-size: 17px;
+			line-height: 1.75;
+			color: #334155;
+			white-space: pre-line;
+		}
+
+		.qa-box {
+			height: 360px;
+			overflow-y: auto;
+			background: #f8fafc;
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			padding: 12px;
+			margin-bottom: 12px;
+		}
+
+		.qa-msg {
+			margin-bottom: 10px;
+			padding: 10px;
+			border-radius: var(--radius);
+			line-height: 1.45;
+		}
+
+		.qa-msg.user {
+			background: #dbeafe;
+		}
+
+		.qa-msg.ai {
+			background: #ecfdf5;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			background: white;
+			border-radius: var(--radius);
+			overflow: hidden;
+			border: 1px solid var(--line);
+		}
+
+		th, td {
+			text-align: left;
+			padding: 12px;
+			border-bottom: 1px solid var(--line);
+			vertical-align: top;
+		}
+
+		th {
+			background: #f8fafc;
+			color: #475569;
+			font-size: 13px;
+			text-transform: uppercase;
+		}
+
+		.modal {
+			display: none;
+			position: fixed;
+			inset: 0;
+			background: rgba(15,23,42,0.62);
+			z-index: 50;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+		}
+
+		.modal.show {
+			display: flex;
+		}
+
+		.modal-card {
+			width: min(760px, 100%);
+			max-height: 90vh;
+			overflow-y: auto;
+			background: white;
+			border-radius: 12px;
+			padding: 22px;
+			box-shadow: var(--shadow);
+		}
+
+		.modal-card h2 {
+			margin-bottom: 14px;
+		}
+
+		.row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 12px;
+		}
+
+		.empty {
+			padding: 26px;
+			text-align: center;
+			color: var(--muted);
+			background: #f8fafc;
+			border: 1px dashed #cbd5e1;
+			border-radius: var(--radius);
+		}
+
+		.avatar-large {
+			width: 84px;
+			height: 84px;
+			display: grid;
+			place-items: center;
+			border-radius: 50%;
+			background: #e0f2fe;
+			font-size: 44px;
+			border: 3px solid white;
+			box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+		}
+
+		.shop-grid {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 14px;
+		}
+
+		.shop-item {
+			text-align: center;
+			display: grid;
+			gap: 10px;
+		}
+
+		.shop-avatar {
+			width: 72px;
+			height: 72px;
+			display: grid;
+			place-items: center;
+			margin: 0 auto;
+			border-radius: 50%;
+			background: #f1f5f9;
+			font-size: 38px;
+			border: 1px solid var(--line);
+		}
+
+		.video-box {
+			aspect-ratio: 16 / 9;
+			border-radius: var(--radius);
+			overflow: hidden;
+			background: #0f172a;
+			border: 1px solid var(--line);
+		}
+
+		.video-box iframe {
+			width: 100%;
+			height: 100%;
+			border: 0;
+		}
+
+		.question-card {
+			padding: 14px;
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			margin-bottom: 12px;
+			background: #f8fafc;
+		}
+
+		.question-card strong {
+			display: block;
+			margin-bottom: 10px;
+		}
+
+		.choice {
+			display: block;
+			margin: 8px 0;
+			font-weight: 500;
+		}
+
+		.choice input {
+			width: auto;
+			margin-right: 8px;
+		}
+
+		.path-list {
+			display: grid;
+			gap: 10px;
+		}
+
+		.path-step {
+			display: grid;
+			grid-template-columns: 34px 1fr auto;
+			gap: 12px;
+			align-items: center;
+			padding: 12px;
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			background: white;
+		}
+
+		.path-index {
+			width: 34px;
+			height: 34px;
+			display: grid;
+			place-items: center;
+			border-radius: 50%;
+			background: #dbeafe;
+			color: #1d4ed8;
+			font-weight: 900;
+		}
+
+		@media (max-width: 980px) {
+			.auth-shell,
+			.app-shell,
+			.lesson-shell {
+				grid-template-columns: 1fr;
+			}
+
+			.auth-hero {
+				padding: 36px;
+			}
+
+			.auth-panel {
+				margin: 20px;
+			}
+
+			.sidebar {
+				position: static;
+				height: auto;
+			}
+
+			.subject-strip,
+			.grid,
+			.grid.two {
+				grid-template-columns: 1fr;
+			}
+
+			.topbar,
+			.toolbar {
+				align-items: stretch;
+				flex-direction: column;
+			}
+
+			.row {
+				grid-template-columns: 1fr;
+			}
+		}
+	</style>
+</head>
+<body>
+	<section id="authPage" class="page active">
+		<div class="auth-shell">
+			<div class="auth-hero">
+				<div>
+					<div class="brand">Streaks learning</div>
+				</div>
+			</div>
+
+			<div class="auth-panel">
+				<div class="auth-tabs">
+					<button id="loginTab" class="active" onclick="switchAuth('login')">Đăng nhập</button>
+					<button id="registerTab" onclick="switchAuth('register')">Đăng ký</button>
+				</div>
+
+				<div id="loginForm" class="form active">
+					<h2>Chào mừng trở lại</h2>
+					<p class="form-note">Đăng nhập bằng tài khoản của bạn để tiếp tục học tập.</p>
+					<div id="loginMessage" class="message error"></div>
+					<div class="field">
+						<label>Email hoặc username</label>
+						<input id="loginIdentity" type="text" placeholder="nguyenvana@example.com">
+					</div>
+					<div class="field">
+						<label>Mật khẩu</label>
+						<input id="loginPassword" type="password" placeholder="Nhập mật khẩu">
+					</div>
+					<button class="btn full" onclick="login()">Đăng nhập</button>
+				</div>
+
+				<div id="registerForm" class="form">
+					<h2>Tạo tài khoản</h2>
+					<p class="form-note">Người dùng tự đăng ký mặc định là học sinh. Teacher/Admin nên do Admin cấp quyền.</p>
+					<div id="registerMessage" class="message"></div>
+					<div class="field">
+						<label>Họ tên</label>
+						<input id="registerName" type="text" placeholder="Nguyễn Văn A">
+					</div>
+					<div class="field">
+						<label>Username</label>
+						<input id="registerUsername" type="text" placeholder="nguyenvana">
+					</div>
+					<div class="field">
+						<label>Email</label>
+						<input id="registerEmail" type="email" placeholder="nguyenvana@example.com">
+					</div>
+					<div class="field">
+						<label>Mật khẩu</label>
+						<input id="registerPassword" type="password" placeholder="Tối thiểu 6 ký tự">
+					</div>
+					<button class="btn full" onclick="register()">Tạo tài khoản học sinh</button>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="appPage" class="page">
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">Streaks learning</div>
+				<div class="profile">
+					<strong id="profileName">Người dùng</strong>
+					<span id="profileMeta">student</span>
+				</div>
+				<div class="nav-group">
+					<button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard')">Dashboard</button>
+					<button class="nav-btn" data-view="library" onclick="showView('library')">Thư viện môn học</button>
+					<button class="nav-btn" data-view="roadmap" onclick="showView('roadmap')">Lộ trình học</button>
+					<button class="nav-btn" data-view="assignments" onclick="showView('assignments')">Bài tập</button>
+					<button class="nav-btn" data-view="shop" onclick="showView('shop')">Cửa hàng avatar</button>
+					<button class="nav-btn" data-view="mentor" onclick="showView('mentor')">AI Mentor</button>
+					<button class="nav-btn teacher-only" data-view="teacher" onclick="showView('teacher')">Công cụ giáo viên</button>
+					<button class="nav-btn admin-only" data-view="admin" onclick="showView('admin')">Quản trị hệ thống</button>
+					<button class="nav-btn" data-view="security" onclick="showView('security')">Bảo mật</button>
+				</div>
+				<div class="sidebar-footer">
+					<div class="security-mini">
+						JWT demo: <strong id="tokenPreview">chưa có</strong><br>
+						Role guard đang áp dụng trên từng màn hình.
+					</div>
+					<button class="btn secondary full" onclick="logout()">Đăng xuất</button>
+				</div>
+			</aside>
+
+			<main>
+				<div class="topbar">
+					<div>
+						<h1 id="viewTitle">Dashboard</h1>
+						<p id="viewSubtitle">Theo dõi streak, tiến độ và độ thông thạo theo từng môn.</p>
+					</div>
+					<div class="toolbar">
+						<select id="subjectFilter" onchange="setActiveSubject(this.value)"></select>
+						<button class="btn secondary" onclick="resetDemo()">Reset demo</button>
+					</div>
+				</div>
+
+				<div id="dashboard" class="view active">
+					<div id="subjectStrip" class="subject-strip"></div>
+					<div class="grid">
+						<div class="card">
+							<h3>Chuỗi học tập</h3>
+							<div class="stat-number" id="streakStat">0 ngày</div>
+							<p>Hoàn thành ít nhất một script mỗi ngày để tăng streak.</p>
+						</div>
+						<div class="card">
+							<h3>Điểm tích lũy</h3>
+							<div class="stat-number" id="pointsStat">0</div>
+							<p>Điểm nhận được khi học, hỏi AI Mentor và hoàn thành bài tập.</p>
+						</div>
+						<div class="card">
+							<h3>Độ thông thạo môn đang chọn</h3>
+							<div class="stat-number" id="proficiencyStat">0%</div>
+							<p id="proficiencyNote">Chọn một môn để xem chỉ số riêng.</p>
+						</div>
+					</div>
+					<br>
+					<div class="grid two">
+						<div class="card">
+							<h2>Script nên học tiếp</h2>
+							<div id="nextScripts"></div>
+						</div>
+						<div class="card">
+							<h2>Hoạt động gần đây</h2>
+							<div id="activityLog"></div>
+						</div>
+					</div>
+				</div>
+
+				<div id="library" class="view">
+					<div class="tabbar">
+						<button class="active" data-lib="all" onclick="setLibraryFilter('all')">Tất cả</button>
+						<button data-lib="not_started" onclick="setLibraryFilter('not_started')">Chưa học</button>
+						<button data-lib="in_progress" onclick="setLibraryFilter('in_progress')">Đang học</button>
+						<button data-lib="completed" onclick="setLibraryFilter('completed')">Hoàn thành</button>
+					</div>
+					<div id="scriptGrid" class="grid"></div>
+				</div>
+
+				<div id="roadmap" class="view">
+					<div class="grid two">
+						<div class="card">
+							<h2>Lộ trình học tất cả môn</h2>
+							<p>Hệ thống dùng thư viện kiến thức ngoài để gợi ý thứ tự học: nền tảng trước, bài khó sau, mỗi môn có video và kiểm tra cuối bài.</p>
+							<br>
+							<div id="learningPath" class="path-list"></div>
+						</div>
+						<div class="card">
+							<h2>Thư viện ngoài</h2>
+							<p>Demo mô phỏng kết nối Khan Academy, OpenStax, CK-12, MIT OCW và thư viện video. Khi triển khai thật, backend sẽ đồng bộ metadata, video, bài đọc và quiz từ API ngoài.</p>
+							<br>
+							<div id="externalLibraries"></div>
+						</div>
+					</div>
+				</div>
+
+				<div id="assignments" class="view">
+					<div class="grid two">
+						<div class="card">
+							<h2>Bài tập được giao</h2>
+							<div id="studentAssignments"></div>
+						</div>
+						<div class="card">
+							<h2>Nộp bài</h2>
+							<p>Học sinh có thể xem file giáo viên tải lên, nhập câu trả lời và nộp bài để nhận điểm.</p>
+							<br>
+							<div id="submissionBox" class="empty">Chọn một bài tập để bắt đầu.</div>
+						</div>
+					</div>
+				</div>
+
+				<div id="shop" class="view">
+					<div class="grid two">
+						<div class="card">
+							<h2>Hồ sơ avatar</h2>
+							<div class="toolbar">
+								<div class="avatar-large" id="currentAvatar">🙂</div>
+								<div>
+									<h3 id="avatarOwner">Người học</h3>
+									<p id="avatarPoints">0 điểm tích lũy</p>
+									<p id="avatarInventory">Đã sở hữu 1 avatar.</p>
+								</div>
+							</div>
+						</div>
+						<div class="card">
+							<h2>Quy tắc cửa hàng</h2>
+							<p>Hoàn thành Script, vượt qua quiz và hỏi AI Mentor sẽ nhận điểm. Điểm dùng để mua avatar. Avatar đã mua có thể trang bị lại bất cứ lúc nào.</p>
+						</div>
+					</div>
+					<br>
+					<div class="card">
+						<h2>Cửa hàng avatar</h2>
+						<div id="avatarShop" class="shop-grid"></div>
+					</div>
+				</div>
+
+				<div id="mentor" class="view">
+					<div class="lesson-shell">
+						<div class="card">
+							<h2>AI Mentor theo ngữ cảnh</h2>
+							<p id="mentorContext">AI đang dùng ngữ cảnh môn học hiện tại.</p>
+							<br>
+							<div id="qaBox" class="qa-box"></div>
+							<div class="row">
+								<input id="qaInput" type="text" placeholder="Nhập câu hỏi về bài học hiện tại...">
+								<button class="btn" onclick="askMentor()">Gửi câu hỏi</button>
+							</div>
+						</div>
+						<div class="card">
+							<h3>Tích hợp GPT</h3>
+							<p>Demo này có hộp thoại thông minh mô phỏng GPT theo ngữ cảnh. Production nên gọi GPT qua backend, không đặt API key trong HTML.</p>
+							<br>
+							<div class="field">
+								<label>Model GPT dự kiến</label>
+								<select id="gptModel">
+									<option>gpt-4.1-mini</option>
+									<option>gpt-4.1</option>
+									<option>gpt-5-mini</option>
+								</select>
+							</div>
+							<div class="field">
+								<label>Backend endpoint</label>
+								<input id="gptEndpoint" type="text" value="/api/ai/mentor">
+							</div>
+							<div class="badges">
+								<span class="badge">subject_id</span>
+								<span class="badge">topic_id</span>
+								<span class="badge">script_id</span>
+								<span class="badge green">user_id</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div id="teacher" class="view">
+					<div class="grid two">
+						<div class="card">
+							<h2>Tạo Script học tập</h2>
+							<div class="field">
+								<label>Môn học</label>
+								<select id="scriptSubject"></select>
+							</div>
+							<div class="row">
+								<div class="field">
+									<label>Lớp/Khối</label>
+									<select id="scriptGrade">
+										<option value="10">Lớp 10</option>
+										<option value="11">Lớp 11</option>
+										<option value="12">Lớp 12</option>
+									</select>
+								</div>
+								<div class="field">
+									<label>Độ khó</label>
+									<select id="scriptDifficulty">
+										<option value="easy">Dễ</option>
+										<option value="medium">Trung bình</option>
+										<option value="hard">Khó</option>
+									</select>
+								</div>
+							</div>
+							<div class="field">
+								<label>Chủ đề/Chương</label>
+								<input id="scriptTopic" type="text" placeholder="Ví dụ: Hàm số bậc hai">
+							</div>
+							<div class="field">
+								<label>Tiêu đề Script</label>
+								<input id="scriptTitle" type="text" placeholder="Ví dụ: Nhận diện đồ thị parabol">
+							</div>
+							<div class="field">
+								<label>Video hướng dẫn</label>
+								<input id="scriptVideo" type="text" placeholder="Dán link YouTube embed hoặc link video bài giảng">
+							</div>
+							<div class="field">
+								<label>Nội dung từng bước</label>
+								<textarea id="scriptContent" rows="7" placeholder="Mỗi bước cách nhau bằng một dòng trống."></textarea>
+							</div>
+							<button class="btn full" onclick="createScript()">Lưu Script</button>
+						</div>
+						<div class="card">
+							<h2>Báo cáo lớp học</h2>
+							<table>
+								<thead>
+									<tr>
+										<th>Học sinh</th>
+										<th>Vai trò</th>
+										<th>Hoàn thành</th>
+										<th>Điểm</th>
+									</tr>
+								</thead>
+								<tbody id="teacherReport"></tbody>
+							</table>
+						</div>
+					</div>
+					<br>
+					<div class="card">
+						<h2>Script của hệ thống</h2>
+						<div id="teacherScripts"></div>
+					</div>
+					<br>
+					<div class="grid two">
+						<div class="card">
+							<h2>Tải bài tập lên</h2>
+							<div class="field">
+								<label>Tiêu đề bài tập</label>
+								<input id="assignmentTitle" type="text" placeholder="Ví dụ: Bài tập parabol tuần 1">
+							</div>
+							<div class="field">
+								<label>Môn học</label>
+								<select id="assignmentSubject"></select>
+							</div>
+							<div class="row">
+								<div class="field">
+									<label>Hạn nộp</label>
+									<input id="assignmentDue" type="date">
+								</div>
+								<div class="field">
+									<label>File bài tập</label>
+									<input id="assignmentFile" type="file">
+								</div>
+							</div>
+							<div class="field">
+								<label>Mô tả / yêu cầu</label>
+								<textarea id="assignmentDesc" rows="5" placeholder="Ghi rõ yêu cầu, cách làm, thang điểm..."></textarea>
+							</div>
+							<button class="btn full" onclick="createAssignment()">Tải bài tập lên</button>
+						</div>
+						<div class="card">
+							<h2>Bài tập đã giao</h2>
+							<div id="teacherAssignments"></div>
+						</div>
+					</div>
+				</div>
+
+				<div id="admin" class="view">
+					<div class="grid two">
+						<div class="card">
+							<h2>Quản lý người dùng</h2>
+							<div id="userTable"></div>
+						</div>
+						<div class="card">
+							<h2>Thêm môn học</h2>
+							<div class="field">
+								<label>Tên môn học</label>
+								<input id="newSubjectName" type="text" placeholder="Ví dụ: Sinh học">
+							</div>
+							<button class="btn full" onclick="addSubject()">Thêm môn học</button>
+							<br><br>
+							<h3>Kiểm duyệt nội dung</h3>
+							<div id="moderationList"></div>
+						</div>
+					</div>
+				</div>
+
+				<div id="security" class="view">
+					<div class="grid two">
+						<div class="card">
+							<h2>Authentication Layer</h2>
+							<p>Luồng đăng ký/đăng nhập trong demo có hash mật khẩu và token phiên. Khi triển khai production, password_hash phải tạo bằng bcrypt hoặc Argon2 ở backend, JWT secret đặt trong biến môi trường và API phải chạy qua HTTPS.</p>
+							<br>
+							<div class="badges">
+								<span class="badge green">bcrypt/Argon2</span>
+								<span class="badge green">JWT</span>
+								<span class="badge green">Role guard</span>
+								<span class="badge orange">Rate limit</span>
+							</div>
+						</div>
+						<div class="card">
+							<h2>RBAC Matrix</h2>
+							<table>
+								<thead><tr><th>Tính năng</th><th>Student</th><th>Teacher</th><th>Admin</th></tr></thead>
+								<tbody>
+									<tr><td>Học script</td><td>Có</td><td>Có</td><td>Có</td></tr>
+									<tr><td>Tạo/chỉnh sửa script</td><td>Không</td><td>Có</td><td>Có</td></tr>
+									<tr><td>Xem báo cáo lớp</td><td>Không</td><td>Có</td><td>Có</td></tr>
+									<tr><td>Quản lý user</td><td>Không</td><td>Không</td><td>Có</td></tr>
+									<tr><td>Kiểm duyệt nội dung</td><td>Không</td><td>Không</td><td>Có</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+					<br>
+					<div class="card">
+						<h2>Schema logic</h2>
+						<p>Users(user_id, username, email, password_hash, role), Subjects(subject_id, subject_name), Topics(topic_id, subject_id, grade_level), Scripts(script_id, subject_id, topic_id, title, content_data), Progress(user_id, script_id, status, score, last_accessed).</p>
+					</div>
+				</div>
+			</main>
+		</div>
+	</section>
+
+	<div id="lessonModal" class="modal">
+		<div class="modal-card">
+			<div class="topbar">
+				<div>
+					<h2 id="lessonTitle">Script</h2>
+					<p id="lessonMeta">Môn học</p>
+				</div>
+				<button class="btn secondary" onclick="closeLesson()">Đóng</button>
+			</div>
+			<div class="progress-track"><div id="lessonProgress" class="progress-fill"></div></div>
+			<br>
+			<div class="lesson-step">
+				<h2 id="stepTitle">Bước 1</h2>
+				<div id="stepVideo"></div>
+				<br>
+				<div id="stepContent" class="content"></div>
+			</div>
+			<div class="toolbar">
+				<button class="btn secondary" onclick="previousStep()">Quay lại</button>
+				<button class="btn" onclick="nextStep()">Tiếp tục</button>
+				<button class="btn success" onclick="completeScript()">Hoàn thành Script</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="quizModal" class="modal">
+		<div class="modal-card">
+			<div class="topbar">
+				<div>
+					<h2 id="quizTitle">Kiểm tra cuối bài</h2>
+					<p id="quizMeta">10 câu hỏi trắc nghiệm</p>
+				</div>
+				<button class="btn secondary" onclick="closeQuiz()">Làm sau</button>
+			</div>
+			<div id="quizQuestions"></div>
+			<button class="btn success full" onclick="submitQuiz()">Nộp bài kiểm tra</button>
+		</div>
+	</div>
+
+	<script src="curriculum-bank.js"></script>
+	<script>
+		const STORAGE_KEY = "streaks_learning_v2";
+		let state = null;
+		let session = null;
+		let activeSubjectId = "math";
+		let activeView = "dashboard";
+		let libraryFilter = "all";
+		let currentLesson = null;
+		let currentStep = 0;
+		let currentQuiz = null;
+		let selectedAssignmentId = null;
+
+		const seed = {
+			subjects: [
+				{ id: "math", name: "Toán", color: "#2563eb" },
+				{ id: "physics", name: "Vật lý", color: "#0f766e" },
+				{ id: "chemistry", name: "Hóa học", color: "#b45309" },
+				{ id: "cs", name: "Tin học", color: "#7c3aed" }
+			],
+			avatarShop: [
+				{ id: "starter", name: "Khởi đầu", icon: "🙂", price: 0 },
+				{ id: "scholar", name: "Học giả", icon: "🎓", price: 80 },
+				{ id: "chemist", name: "Nhà hóa học", icon: "🧪", price: 120 },
+				{ id: "coder", name: "Lập trình viên", icon: "💻", price: 150 },
+				{ id: "astronaut", name: "Khám phá", icon: "🚀", price: 220 },
+				{ id: "champion", name: "Quán quân", icon: "🏆", price: 300 },
+				{ id: "artist", name: "Sáng tạo", icon: "🎨", price: 180 },
+				{ id: "mentor", name: "Mentor nhỏ", icon: "🤖", price: 260 }
+			],
+			externalLibraries: [
+				{ id: "khan", name: "Khan Academy", type: "Bài học + luyện tập", status: "Sẵn sàng import metadata" },
+				{ id: "openstax", name: "OpenStax", type: "Sách giáo khoa mở", status: "Sẵn sàng map chương/bài" },
+				{ id: "ck12", name: "CK-12", type: "STEM + quiz", status: "Sẵn sàng lấy câu hỏi mẫu" },
+				{ id: "mit", name: "MIT OCW", type: "Video + lecture note", status: "Dành cho bài nâng cao" }
+			],
+			assignments: [],
+			scripts: [
+				{
+					id: "math_quad",
+					subjectId: "math",
+					grade: 10,
+					topic: "Đại số",
+					title: "Hàm số bậc hai và parabol",
+					difficulty: "medium",
+					status: "published",
+					createdBy: "teacher",
+					steps: [
+						"Hàm số bậc hai có dạng y = ax^2 + bx + c, với a khác 0. Đồ thị của hàm là một parabol.",
+						"Nếu a > 0, parabol mở lên. Nếu a < 0, parabol mở xuống. Hệ số a quyết định độ rộng và hướng mở.",
+						"Đỉnh parabol có hoành độ x = -b / 2a. Sau đó thay x vào hàm để tìm tung độ.",
+						"Khi giải bài tập, hãy xác định a, b, c, tìm đỉnh, trục đối xứng và giao điểm với các trục nếu cần."
+					]
+				},
+				{
+					id: "math_geo",
+					subjectId: "math",
+					grade: 11,
+					topic: "Hình học",
+					title: "Vector trong không gian",
+					difficulty: "hard",
+					status: "published",
+					createdBy: "teacher",
+					steps: [
+						"Vector biểu diễn hướng và độ lớn. Trong không gian, vector thường có tọa độ (x, y, z).",
+						"Cộng vector theo từng tọa độ: (a,b,c) + (x,y,z) = (a+x, b+y, c+z).",
+						"Tích vô hướng giúp tính góc giữa hai vector và kiểm tra vuông góc.",
+						"Ứng dụng: chứng minh song song, vuông góc, tính khoảng cách và góc trong hình học không gian."
+					]
+				},
+				{
+					id: "physics_force",
+					subjectId: "physics",
+					grade: 10,
+					topic: "Cơ học",
+					title: "Định luật II Newton",
+					difficulty: "medium",
+					status: "published",
+					createdBy: "teacher",
+					steps: [
+						"Định luật II Newton: gia tốc của vật cùng hướng với lực tổng hợp tác dụng lên vật.",
+						"Công thức cơ bản là F = m.a, trong đó F là lực, m là khối lượng, a là gia tốc.",
+						"Khi có nhiều lực, hãy vẽ sơ đồ lực rồi tính hợp lực trước khi áp dụng công thức.",
+						"Đơn vị chuẩn: lực Newton, khối lượng kg, gia tốc m/s^2."
+					]
+				},
+				{
+					id: "chem_mol",
+					subjectId: "chemistry",
+					grade: 10,
+					topic: "Cơ sở hóa học",
+					title: "Mol và khối lượng mol",
+					difficulty: "easy",
+					status: "published",
+					createdBy: "teacher",
+					steps: [
+						"Mol là đơn vị đo lượng chất. Một mol chứa xấp xỉ 6,022 x 10^23 hạt.",
+						"Khối lượng mol là khối lượng của một mol chất, thường tính bằng g/mol.",
+						"Công thức thường dùng: n = m / M, trong đó n là số mol, m là khối lượng, M là khối lượng mol.",
+						"Khi làm bài, xác định đúng chất, khối lượng và khối lượng mol trước khi thay số."
+					]
+				},
+				{
+					id: "cs_algorithm",
+					subjectId: "cs",
+					grade: 10,
+					topic: "Thuật toán",
+					title: "Tư duy thuật toán cơ bản",
+					difficulty: "easy",
+					status: "published",
+					createdBy: "teacher",
+					steps: [
+						"Thuật toán là một dãy bước rõ ràng để giải quyết một vấn đề.",
+						"Một thuật toán tốt cần đúng, dễ hiểu và có thể thực hiện trong thời gian hợp lý.",
+						"Các cấu trúc thường gặp: tuần tự, rẽ nhánh, lặp.",
+						"Trước khi viết code, hãy mô tả input, output và các bước xử lý."
+					]
+				},
+				{
+					id: "cs_database",
+					subjectId: "cs",
+					grade: 12,
+					topic: "Cơ sở dữ liệu",
+					title: "Quan hệ bảng và khóa ngoại",
+					difficulty: "medium",
+					status: "published",
+					createdBy: "teacher",
+					steps: [
+						"Cơ sở dữ liệu quan hệ tổ chức dữ liệu thành các bảng.",
+						"Khóa chính định danh duy nhất một bản ghi trong bảng.",
+						"Khóa ngoại liên kết bản ghi ở bảng này với bản ghi ở bảng khác.",
+						"Ví dụ: Scripts.subject_id là khóa ngoại trỏ tới Subjects.subject_id."
+					]
+				}
+			],
+			users: []
+		};
+
+		function uid(prefix) {
+			return prefix + "_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+		}
+
+		async function sha256(text) {
+			if (!window.crypto || !crypto.subtle) {
+				let hash = 0;
+				for (let i = 0; i < text.length; i++) {
+					hash = ((hash << 5) - hash) + text.charCodeAt(i);
+					hash |= 0;
+				}
+				return "demo_fallback_" + Math.abs(hash).toString(16);
+			}
+			const bytes = new TextEncoder().encode(text);
+			const buffer = await crypto.subtle.digest("SHA-256", bytes);
+			return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+		}
+
+		async function passwordHash(password, salt) {
+			return sha256(salt + ":" + password);
+		}
+
+		function save() {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+		}
+
+		function load() {
+			const stored = localStorage.getItem(STORAGE_KEY);
+			state = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(seed));
+			normalizeState();
+		}
+
+		function todayKey() {
+			return new Date().toISOString().slice(0, 10);
+		}
+
+		function yesterdayKey() {
+			const date = new Date();
+			date.setDate(date.getDate() - 1);
+			return date.toISOString().slice(0, 10);
+		}
+
+		function normalizeState() {
+			state.avatarShop = state.avatarShop || JSON.parse(JSON.stringify(seed.avatarShop));
+			state.externalLibraries = state.externalLibraries || JSON.parse(JSON.stringify(seed.externalLibraries));
+			state.assignments = state.assignments || [];
+			if (window.STREAKS_CURRICULUM) {
+				mergeCurriculumBank(window.STREAKS_CURRICULUM);
+			}
+			state.scripts.forEach(script => {
+				script.videoUrl = script.videoUrl || defaultVideoFor(script.subjectId);
+				script.quiz = script.quiz || buildQuiz(script);
+				script.source = script.source || "Streaks Core";
+			});
+			state.users.forEach(user => normalizeUser(user));
+		}
+
+		function mergeCurriculumBank(bank) {
+			if (Array.isArray(bank.externalLibraries)) {
+				bank.externalLibraries.forEach(library => {
+					if (!state.externalLibraries.some(item => item.id === library.id)) {
+						state.externalLibraries.push(library);
+					}
+				});
+			}
+			if (Array.isArray(bank.scripts)) {
+				bank.scripts.forEach(script => {
+					if (!state.scripts.some(item => item.id === script.id)) {
+						state.scripts.push(script);
+					}
+				});
+			}
+		}
+
+		function normalizeUser(user) {
+			user.points = Number(user.points || 0);
+			user.streak = Number(user.streak || 0);
+			user.bestStreak = Number(user.bestStreak || user.streak || 0);
+			user.lastStudyDate = user.lastStudyDate || null;
+			user.avatar = user.avatar || "🙂";
+			user.inventory = user.inventory || ["starter"];
+			user.progress = user.progress || {};
+			user.quizResults = user.quizResults || {};
+			user.assignmentSubmissions = user.assignmentSubmissions || {};
+			user.qa = user.qa || [];
+			user.activity = user.activity || [];
+		}
+
+		async function ensureSeedUsers() {
+			if (state.users.length > 0) return;
+			const demoUsers = [
+				{ id: "student", name: "Nguyễn Văn A", username: "nguyenvana", email: "nguyenvana@example.com", role: "student", points: 120, streak: 5 },
+				{ id: "teacher", name: "Cô Lan", username: "teacher", email: "teacher@streaks.vn", role: "teacher", points: 40, streak: 2 },
+				{ id: "admin", name: "Quản trị viên", username: "admin", email: "admin@streaks.vn", role: "admin", points: 0, streak: 0 },
+			];
+
+			for (const user of demoUsers) {
+				const salt = uid("salt");
+				state.users.push({
+					...user,
+					salt,
+					passwordHash: await passwordHash("123456", salt),
+					tokenVersion: 1,
+					avatar: user.role === "teacher" ? "🎓" : user.role === "admin" ? "🛡️" : "🙂",
+					inventory: ["starter"],
+					bestStreak: user.streak,
+					lastStudyDate: user.role === "student" ? todayKey() : null,
+					progress: user.role === "student" ? {
+						math_quad: { status: "completed", percent: 100, score: 92, lastAccessed: new Date().toISOString() },
+						chem_mol: { status: "in_progress", percent: 50, score: 70, lastAccessed: new Date().toISOString() },
+						cs_algorithm: { status: "completed", percent: 100, score: 88, lastAccessed: new Date().toISOString() }
+					} : {},
+					quizResults: {},
+					assignmentSubmissions: {},
+					qa: [],
+					activity: ["Tài khoản demo đã được khởi tạo."]
+				});
+			}
+			save();
+		}
+
+		async function ensurePersistentAdminAccount() {
+			const adminTemplate = {
+				id: "admin2305",
+				name: "Admin2305",
+				username: "admin2305",
+				email: "admin2305@streaks.vn",
+				role: "admin",
+				points: 0,
+				streak: 0,
+				bestStreak: 0,
+				lastStudyDate: null,
+				avatar: "ðŸ›¡ï¸",
+				inventory: ["starter"],
+				progress: {},
+				quizResults: {},
+				assignmentSubmissions: {},
+				qa: [],
+				activity: ["Táº£i láº¡i app sáº½ khá»ôi phá»¥c tÃ i khoáº£n admin nÃ y náº¿u dá»¯ liá»‡u demo bá»‹ máº¥t hoáº·c bá»‹ ghi Ä‘Ã¨."],
+				tokenVersion: 1
+			};
+			let adminUser = state.users.find(user => user.id === adminTemplate.id || user.username === adminTemplate.username || user.email === adminTemplate.email);
+			let changed = false;
+			if (!adminUser) {
+				const salt = uid("salt");
+				state.users.push({
+					...adminTemplate,
+					salt,
+					passwordHash: await passwordHash("Hai@2010", salt)
+				});
+				changed = true;
+			} else {
+				if (!adminUser.salt) {
+					adminUser.salt = uid("salt");
+					changed = true;
+				}
+				const desiredHash = await passwordHash("Hai@2010", adminUser.salt);
+				["id", "name", "username", "email", "role", "points", "streak", "bestStreak", "lastStudyDate", "avatar", "tokenVersion"].forEach(key => {
+					if (adminUser[key] !== adminTemplate[key]) {
+						adminUser[key] = adminTemplate[key];
+						changed = true;
+					}
+				});
+				["inventory", "progress", "quizResults", "assignmentSubmissions", "qa", "activity"].forEach(key => {
+					const current = JSON.stringify(adminUser[key] || null);
+					const desired = JSON.stringify(adminTemplate[key]);
+					if (current !== desired) {
+						adminUser[key] = JSON.parse(JSON.stringify(adminTemplate[key]));
+						changed = true;
+					}
+				});
+				if (adminUser.passwordHash !== desiredHash) {
+					adminUser.passwordHash = desiredHash;
+					changed = true;
+				}
+			}
+			if (changed) save();
+		}
+		function fakeJwt(user) {
+			const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+			const payload = btoa(JSON.stringify({
+				user_id: user.id,
+				role: user.role,
+				token_version: user.tokenVersion,
+				exp: Date.now() + 1000 * 60 * 60
+			}));
+			return header + "." + payload + ".demo_signature";
+		}
+
+		function currentUser() {
+			return session ? state.users.find(u => u.id === session.userId) : null;
+		}
+
+		function switchAuth(mode) {
+			document.getElementById("loginTab").classList.toggle("active", mode === "login");
+			document.getElementById("registerTab").classList.toggle("active", mode === "register");
+			document.getElementById("loginForm").classList.toggle("active", mode === "login");
+			document.getElementById("registerForm").classList.toggle("active", mode === "register");
+		}
+
+		function setMessage(id, text, type) {
+			const el = document.getElementById(id);
+			el.textContent = text;
+			el.className = "message show " + type;
+		}
+
+		async function register() {
+			const name = document.getElementById("registerName").value.trim();
+			const username = document.getElementById("registerUsername").value.trim().toLowerCase();
+			const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+			const password = document.getElementById("registerPassword").value;
+
+			if (!name || !username || !email || password.length < 6) {
+				setMessage("registerMessage", "Vui lòng nhập đủ thông tin, mật khẩu tối thiểu 6 ký tự.", "error");
+				return;
+			}
+
+			if (state.users.some(u => u.email === email || u.username === username)) {
+				setMessage("registerMessage", "Email hoặc username đã tồn tại.", "error");
+				return;
+			}
+
+			const salt = uid("salt");
+			const user = {
+				id: uid("user"),
+				name,
+				username,
+				email,
+				role: "student",
+				points: 0,
+				streak: 0,
+				bestStreak: 0,
+				lastStudyDate: null,
+				avatar: "🙂",
+				inventory: ["starter"],
+				salt,
+				passwordHash: await passwordHash(password, salt),
+				tokenVersion: 1,
+				progress: {},
+				quizResults: {},
+				assignmentSubmissions: {},
+				qa: [],
+				activity: ["Đã tạo tài khoản học sinh. Tất cả chuỗi, điểm, thông thạo và tiến độ đều bắt đầu từ 0."]
+			};
+
+			state.users.push(user);
+			save();
+			await syncBackendRegister({ name, username, email, password });
+			setMessage("registerMessage", "Tạo tài khoản thành công. Bạn có thể đăng nhập ngay.", "ok");
+			switchAuth("login");
+			document.getElementById("loginIdentity").value = email;
+		}
+
+		async function login() {
+			const identity = document.getElementById("loginIdentity").value.trim().toLowerCase();
+			const password = document.getElementById("loginPassword").value;
+			const user = state.users.find(u => u.email === identity || u.username === identity);
+
+			if (!user) {
+				setMessage("loginMessage", "Không tìm thấy tài khoản.", "error");
+				return;
+			}
+
+			const hash = await passwordHash(password, user.salt);
+			if (hash !== user.passwordHash) {
+				setMessage("loginMessage", "Mật khẩu không đúng.", "error");
+				return;
+			}
+
+			session = { userId: user.id, token: fakeJwt(user), serverToken: null, loggedAt: new Date().toISOString() };
+			session.serverToken = await syncBackendLogin(identity, password);
+			user.activity.unshift("Đăng nhập thành công.");
+			save();
+			document.getElementById("authPage").classList.remove("active");
+			document.getElementById("appPage").classList.add("active");
+			activeSubjectId = state.subjects[0].id;
+			renderApp();
+		}
+
+		async function syncBackendRegister(payload) {
+			if (!location.protocol.startsWith("http")) return;
+			try {
+				await fetch("/api/auth/register", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(payload)
+				});
+			} catch (error) {
+				console.warn("Backend register skipped:", error.message);
+			}
+		}
+
+		async function syncBackendLogin(identity, password) {
+			if (!location.protocol.startsWith("http")) return null;
+			try {
+				const response = await fetch("/api/auth/login", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ identity, password })
+				});
+				if (!response.ok) return null;
+				const data = await response.json();
+				return data.token || null;
+			} catch (error) {
+				console.warn("Backend login skipped:", error.message);
+				return null;
+			}
+		}
+
+		function logout() {
+			session = null;
+			document.getElementById("appPage").classList.remove("active");
+			document.getElementById("authPage").classList.add("active");
+			document.getElementById("loginPassword").value = "";
+		}
+
+		function can(role) {
+			const user = currentUser();
+			if (!user) return false;
+			if (role === "teacher") return user.role === "teacher" || user.role === "admin";
+			if (role === "admin") return user.role === "admin";
+			return true;
+		}
+
+		function guard(view) {
+			if (view === "teacher" && !can("teacher")) return false;
+			if (view === "admin" && !can("admin")) return false;
+			return true;
+		}
+
+		function showView(view) {
+			if (!guard(view)) {
+				alert("Bạn không có quyền truy cập màn hình này.");
+				return;
+			}
+			activeView = view;
+			document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+			document.getElementById(view).classList.add("active");
+			document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+			const titles = {
+				dashboard: ["Dashboard", "Theo dõi streak, tiến độ và độ thông thạo theo từng môn."],
+				library: ["Thư viện môn học", "Lọc Script theo môn học, lớp, chủ đề và trạng thái học tập."],
+				roadmap: ["Lộ trình học", "Sắp xếp bài học tất cả môn từ dễ đến khó bằng thư viện ngoài."],
+				assignments: ["Bài tập", "Nhận bài tập giáo viên tải lên và nộp câu trả lời."],
+				shop: ["Cửa hàng avatar", "Dùng điểm tích lũy để mua và trang bị avatar."],
+				mentor: ["AI Mentor", "Hỏi đáp theo ngữ cảnh môn học và Script hiện tại."],
+				teacher: ["Công cụ giáo viên", "Tạo Script, gắn môn học/chương/lớp và xem báo cáo."],
+				admin: ["Quản trị hệ thống", "Quản lý người dùng, môn học và kiểm duyệt nội dung."],
+				security: ["Bảo mật", "Authentication, JWT, RBAC và schema logic."]
+			};
+			document.getElementById("viewTitle").textContent = titles[view][0];
+			document.getElementById("viewSubtitle").textContent = titles[view][1];
+			renderApp();
+		}
+
+		function renderApp() {
+			const user = currentUser();
+			if (!user) return;
+			document.getElementById("profileName").textContent = user.name;
+			document.getElementById("profileMeta").textContent = user.role + " • " + user.email;
+			document.getElementById("tokenPreview").textContent = session.token.slice(0, 18) + "...";
+
+			document.querySelectorAll(".teacher-only").forEach(el => el.style.display = can("teacher") ? "block" : "none");
+			document.querySelectorAll(".admin-only").forEach(el => el.style.display = can("admin") ? "block" : "none");
+
+			renderSubjectOptions();
+			renderSubjectStrip();
+			renderDashboard();
+			renderLibrary();
+			renderRoadmap();
+			renderAssignments();
+			renderShop();
+			renderMentor();
+			renderTeacher();
+			renderAdmin();
+		}
+
+		function renderSubjectOptions() {
+			const options = state.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+			document.getElementById("subjectFilter").innerHTML = options;
+			document.getElementById("subjectFilter").value = activeSubjectId;
+			document.getElementById("scriptSubject").innerHTML = options;
+			document.getElementById("assignmentSubject").innerHTML = options;
+		}
+
+		function setActiveSubject(id) {
+			activeSubjectId = id;
+			renderApp();
+		}
+
+		function subjectById(id) {
+			return state.subjects.find(s => s.id === id);
+		}
+
+		function scriptsForSubject(subjectId) {
+			return state.scripts.filter(s => s.subjectId === subjectId && s.status === "published");
+		}
+
+		function progressFor(user, scriptId) {
+			return user.progress[scriptId] || { status: "not_started", percent: 0, score: 0, lastAccessed: null };
+		}
+
+		function subjectProficiency(user, subjectId) {
+			const scripts = scriptsForSubject(subjectId);
+			if (scripts.length === 0) return 0;
+			const total = scripts.reduce((sum, script) => {
+				const progress = progressFor(user, script.id);
+				const difficultyWeight = script.difficulty === "hard" ? 1.15 : script.difficulty === "medium" ? 1 : 0.9;
+				const scorePart = progress.score ? progress.score * 0.35 : 0;
+				const completionPart = progress.percent * 0.65;
+				return sum + Math.min(100, (completionPart + scorePart) * difficultyWeight);
+			}, 0);
+			return Math.round(total / scripts.length);
+		}
+
+		function renderSubjectStrip() {
+			const user = currentUser();
+			document.getElementById("subjectStrip").innerHTML = state.subjects.map(subject => {
+				const prof = subjectProficiency(user, subject.id);
+				const count = scriptsForSubject(subject.id).length;
+				return `
+					<div class="subject-card ${subject.id === activeSubjectId ? "active" : ""}" onclick="setActiveSubject('${subject.id}')">
+						<h3>${subject.name}</h3>
+						<div class="progress-track"><div class="progress-fill" style="width:${prof}%; background:${subject.color}"></div></div>
+						<div class="metric-row"><span>Thông thạo ${prof}%</span><span>${count} script</span></div>
+					</div>
+				`;
+			}).join("");
+		}
+
+		function renderDashboard() {
+			const user = currentUser();
+			const subject = subjectById(activeSubjectId);
+			const prof = subjectProficiency(user, activeSubjectId);
+			document.getElementById("streakStat").textContent = user.streak + " ngày";
+			document.getElementById("pointsStat").textContent = user.points;
+			document.getElementById("proficiencyStat").textContent = prof + "%";
+			document.getElementById("proficiencyNote").textContent = "Môn đang chọn: " + subject.name;
+
+			const next = scriptsForSubject(activeSubjectId).filter(s => progressFor(user, s.id).status !== "completed").slice(0, 3);
+			document.getElementById("nextScripts").innerHTML = next.length ? next.map(script => `
+				<div class="card script-card" style="min-height:0; margin-bottom:10px;">
+					<div>
+						<h3>${script.title}</h3>
+						<p>${script.topic} • Lớp ${script.grade}</p>
+					</div>
+					<button class="btn" onclick="openLesson('${script.id}')">Học tiếp</button>
+				</div>
+			`).join("") : `<div class="empty">Bạn đã hoàn thành các script trong môn ${subject.name}.</div>`;
+
+			document.getElementById("activityLog").innerHTML = user.activity.length ? user.activity.slice(0, 8).map(item => `<p style="margin-bottom:10px;">${item}</p>`).join("") : `<div class="empty">Chưa có hoạt động.</div>`;
+		}
+
+		function setLibraryFilter(filter) {
+			libraryFilter = filter;
+			document.querySelectorAll("[data-lib]").forEach(btn => btn.classList.toggle("active", btn.dataset.lib === filter));
+			renderLibrary();
+		}
+
+		function renderLibrary() {
+			const user = currentUser();
+			let scripts = scriptsForSubject(activeSubjectId);
+			if (libraryFilter !== "all") {
+				scripts = scripts.filter(script => progressFor(user, script.id).status === libraryFilter);
+			}
+
+			document.getElementById("scriptGrid").innerHTML = scripts.length ? scripts.map(script => {
+				const progress = progressFor(user, script.id);
+				const subject = subjectById(script.subjectId);
+				return `
+					<div class="card script-card">
+						<div>
+							<div class="badges">
+								<span class="badge">${subject.name}</span>
+								<span class="badge green">Lớp ${script.grade}</span>
+								<span class="badge orange">${labelDifficulty(script.difficulty)}</span>
+							</div>
+							<br>
+							<h3>${script.title}</h3>
+							<p>${script.topic}</p>
+						</div>
+						<div>
+							<div class="progress-track"><div class="progress-fill" style="width:${progress.percent}%"></div></div>
+							<div class="metric-row"><span>${labelStatus(progress.status)}</span><span>${progress.percent}%</span></div>
+						</div>
+						<button class="btn" onclick="openLesson('${script.id}')">${progress.status === "completed" ? "Ôn lại" : "Bắt đầu học"}</button>
+					</div>
+				`;
+			}).join("") : `<div class="empty">Không có Script phù hợp với bộ lọc hiện tại.</div>`;
+		}
+
+		function renderRoadmap() {
+			const allScripts = state.scripts
+				.filter(script => script.status === "published")
+				.sort((a, b) => difficultyRank(a.difficulty) - difficultyRank(b.difficulty) || a.grade - b.grade);
+			document.getElementById("learningPath").innerHTML = allScripts.map((script, index) => {
+				const subject = subjectById(script.subjectId);
+				const progress = progressFor(currentUser(), script.id);
+				return `
+					<div class="path-step">
+						<div class="path-index">${index + 1}</div>
+						<div>
+							<strong>${subject.name}: ${script.title}</strong>
+							<p>${script.topic} • Lớp ${script.grade} • ${labelDifficulty(script.difficulty)} • Nguồn: ${script.source || "Streaks Core"}</p>
+						</div>
+						<button class="btn secondary" onclick="openLesson('${script.id}')">${progress.status === "completed" ? "Ôn" : "Học"}</button>
+					</div>
+				`;
+			}).join("");
+
+			document.getElementById("externalLibraries").innerHTML = state.externalLibraries.map(lib => `
+				<div class="card" style="margin-bottom:10px;">
+					<h3>${lib.name}</h3>
+					<p>${lib.type}</p>
+					<div class="metric-row"><span>${lib.status}</span><button class="btn secondary" onclick="importExternalLibrary('${lib.id}')">Import mẫu</button></div>
+				</div>
+			`).join("");
+		}
+
+		function difficultyRank(value) {
+			return { easy: 1, medium: 2, hard: 3 }[value] || 2;
+		}
+
+		function importExternalLibrary(libraryId) {
+			const exists = state.scripts.some(script => script.source === libraryId);
+			if (exists) return alert("Thư viện mẫu này đã được import.");
+			const templates = {
+				khan: { subjectId: "math", topic: "Nền tảng đại số", title: "Ôn tập biến đổi biểu thức từ Khan Academy" },
+				openstax: { subjectId: "physics", topic: "Cơ học mở rộng", title: "Đọc hiểu lực và chuyển động từ OpenStax" },
+				ck12: { subjectId: "chemistry", topic: "Phản ứng hóa học", title: "Cân bằng phản ứng với CK-12" },
+				mit: { subjectId: "cs", topic: "Computer Science", title: "Tư duy phân rã bài toán từ MIT OCW" }
+			};
+			const item = templates[libraryId];
+			if (!item) return;
+			const script = {
+				id: uid("external"),
+				subjectId: item.subjectId,
+				grade: 10,
+				topic: item.topic,
+				title: item.title,
+				difficulty: "easy",
+				status: "published",
+				source: libraryId,
+				createdBy: "external-library",
+				videoUrl: defaultVideoFor(item.subjectId),
+				steps: [
+					"Bước 1: Đọc phần khái niệm từ thư viện ngoài và ghi lại từ khóa quan trọng.",
+					"Bước 2: Xem video hướng dẫn để hiểu trực quan hơn.",
+					"Bước 3: Làm ví dụ mẫu, giải thích từng dòng suy luận.",
+					"Bước 4: Hoàn thành quiz 10 câu để kiểm tra mức hiểu bài."
+				]
+			};
+			script.quiz = buildQuiz(script);
+			state.scripts.push(script);
+			currentUser().activity.unshift("Import bài học mẫu từ thư viện ngoài: " + item.title + ".");
+			save();
+			renderApp();
+		}
+
+		function renderShop() {
+			const user = currentUser();
+			document.getElementById("currentAvatar").textContent = user.avatar;
+			document.getElementById("avatarOwner").textContent = user.name;
+			document.getElementById("avatarPoints").textContent = user.points + " điểm tích lũy";
+			document.getElementById("avatarInventory").textContent = "Đã sở hữu " + user.inventory.length + " avatar.";
+			document.getElementById("avatarShop").innerHTML = state.avatarShop.map(item => {
+				const owned = user.inventory.includes(item.id);
+				const equipped = user.avatar === item.icon;
+				return `
+					<div class="card shop-item">
+						<div class="shop-avatar">${item.icon}</div>
+						<strong>${item.name}</strong>
+						<p>${item.price} điểm</p>
+						<button class="btn ${owned ? "secondary" : ""}" onclick="${owned ? `equipAvatar('${item.id}')` : `buyAvatar('${item.id}')`}">
+							${equipped ? "Đang dùng" : owned ? "Trang bị" : "Mua"}
+						</button>
+					</div>
+				`;
+			}).join("");
+		}
+
+		function buyAvatar(itemId) {
+			const user = currentUser();
+			const item = state.avatarShop.find(i => i.id === itemId);
+			if (!item || user.inventory.includes(itemId)) return;
+			if (user.points < item.price) return alert("Bạn chưa đủ điểm để mua avatar này.");
+			user.points -= item.price;
+			user.inventory.push(item.id);
+			user.avatar = item.icon;
+			user.activity.unshift("Đã mua avatar: " + item.name + ".");
+			save();
+			renderApp();
+		}
+
+		function equipAvatar(itemId) {
+			const user = currentUser();
+			const item = state.avatarShop.find(i => i.id === itemId);
+			if (!item || !user.inventory.includes(itemId)) return;
+			user.avatar = item.icon;
+			user.activity.unshift("Đã trang bị avatar: " + item.name + ".");
+			save();
+			renderApp();
+		}
+
+		function renderAssignments() {
+			const user = currentUser();
+			const visible = state.assignments.filter(item => !item.subjectId || item.subjectId === activeSubjectId);
+			document.getElementById("studentAssignments").innerHTML = visible.length ? visible.map(item => {
+				const subject = subjectById(item.subjectId);
+				const submitted = user.assignmentSubmissions[item.id];
+				return `
+					<div class="card" style="margin-bottom:10px;">
+						<h3>${item.title}</h3>
+						<p>${subject ? subject.name : "Tất cả môn"} • Hạn: ${item.dueDate || "Chưa đặt"} • File: ${item.fileName || "Không có file"}</p>
+						<p>${item.description}</p>
+						<div class="toolbar">
+							<span class="badge ${submitted ? "green" : "orange"}">${submitted ? "Đã nộp" : "Chưa nộp"}</span>
+							<button class="btn secondary" onclick="selectAssignment('${item.id}')">Làm bài</button>
+						</div>
+					</div>
+				`;
+			}).join("") : `<div class="empty">Chưa có bài tập trong môn đang chọn.</div>`;
+			renderSubmissionBox();
+		}
+
+		function selectAssignment(id) {
+			selectedAssignmentId = id;
+			renderSubmissionBox();
+		}
+
+		function renderSubmissionBox() {
+			const box = document.getElementById("submissionBox");
+			const item = state.assignments.find(a => a.id === selectedAssignmentId);
+			if (!item) {
+				box.className = "empty";
+				box.innerHTML = "Chọn một bài tập để bắt đầu.";
+				return;
+			}
+			box.className = "";
+			box.innerHTML = `
+				<h3>${item.title}</h3>
+				<p>${item.description}</p>
+				<p><strong>File:</strong> ${item.fileName || "Không có file đính kèm trong demo"}</p>
+				<br>
+				<div class="field">
+					<label>Câu trả lời</label>
+					<textarea id="assignmentAnswer" rows="8" placeholder="Nhập bài làm của bạn..."></textarea>
+				</div>
+				<button class="btn success full" onclick="submitAssignment('${item.id}')">Nộp bài</button>
+			`;
+		}
+
+		function submitAssignment(id) {
+			const answer = document.getElementById("assignmentAnswer").value.trim();
+			if (!answer) return alert("Vui lòng nhập câu trả lời.");
+			const user = currentUser();
+			user.assignmentSubmissions[id] = { answer, at: new Date().toISOString(), status: "submitted" };
+			user.points += 20;
+			user.activity.unshift("Đã nộp bài tập và nhận 20 điểm.");
+			save();
+			renderApp();
+			alert("Đã nộp bài tập.");
+		}
+
+		function labelDifficulty(value) {
+			return { easy: "Dễ", medium: "Trung bình", hard: "Khó" }[value] || value;
+		}
+
+		function labelStatus(value) {
+			return { not_started: "Chưa học", in_progress: "Đang học", completed: "Hoàn thành" }[value] || value;
+		}
+
+		function defaultVideoFor(subjectId) {
+			const videos = {
+				math: "https://www.youtube.com/embed/aircAruvnKk",
+				physics: "https://www.youtube.com/embed/kKKM8Y-u7ds",
+				chemistry: "https://www.youtube.com/embed/FSyAehMdpyI",
+				cs: "https://www.youtube.com/embed/zOjov-2OZ0E"
+			};
+			return videos[subjectId] || "https://www.youtube.com/embed/zOjov-2OZ0E";
+		}
+
+		function buildQuiz(script) {
+			const base = subjectQuestionBank(script.subjectId, script);
+			return base.map((item, index) => ({
+				id: `${script.id}_q${index + 1}`,
+				question: item[0],
+				choices: item[1],
+				answer: item[2]
+			}));
+		}
+
+		function subjectQuestionBank(subjectId, script) {
+			const banks = {
+				math: [
+					["Với hàm y = ax^2 + bx + c, điều kiện nào bắt buộc đúng?", ["a khác 0", "b khác 0", "c bằng 0", "a luôn dương"], 0],
+					["Nếu a > 0, parabol có hướng mở như thế nào?", ["Mở lên", "Mở xuống", "Nằm ngang", "Không có đỉnh"], 0],
+					["Hoành độ đỉnh parabol được tính bằng công thức nào?", ["-b / 2a", "b / 2a", "-a / 2b", "c / a"], 0],
+					["Delta trong phương trình bậc hai giúp xác định điều gì?", ["Số nghiệm thực", "Chu vi hình", "Khối lượng mol", "Đơn vị lực"], 0],
+					["Khi Delta = 0, phương trình bậc hai có mấy nghiệm thực phân biệt?", ["0 nghiệm phân biệt, có nghiệm kép", "2 nghiệm phân biệt", "Vô số nghiệm", "Không xác định"], 0],
+					["Trục đối xứng của parabol có dạng nào?", ["x = -b / 2a", "y = ax + b", "y = 0", "x = c/a"], 0],
+					["Khi làm bài Toán, bước nào nên làm trước?", ["Ghi giả thiết và xác định công thức", "Nhìn đáp án", "Đổi avatar", "Ẩn bài học"], 0],
+					["Câu hỏi nào đúng trọng tâm môn Toán?", ["Tìm đỉnh parabol thế nào?", "Mol là gì?", "JWT là gì?", "Lực ma sát là gì?"], 0],
+					["Nếu biến đổi sai, cách học tốt là gì?", ["Tìm bước sai và làm lại ví dụ tương tự", "Xóa tiến độ", "Bỏ qua điều kiện", "Đổi môn"], 0],
+					[`Bài "${script.title}" nên được đánh giá bằng gì?`, ["Mức hiểu công thức và khả năng giải bài", "Số lần đăng nhập", "Tên tài khoản", "Giá avatar"], 0]
+				],
+				physics: [
+					["Định luật II Newton có công thức nào?", ["F = m.a", "n = m/M", "x = -b/2a", "SELECT * FROM"], 0],
+					["Đơn vị lực trong hệ SI là gì?", ["Newton", "Mol", "Byte", "Độ"], 0],
+					["Trước khi tính lực, học sinh nên làm gì?", ["Vẽ sơ đồ lực", "Cân bằng phản ứng", "Tìm khóa ngoại", "Tính Delta"], 0],
+					["Nếu hợp lực bằng 0, vật có thể như thế nào?", ["Đứng yên hoặc chuyển động thẳng đều", "Luôn tăng tốc", "Luôn nóng lên", "Luôn đổi khối lượng"], 0],
+					["Khối lượng trong công thức F = m.a dùng đơn vị nào?", ["kg", "N", "m/s^2", "g/mol"], 0],
+					["Gia tốc có đơn vị nào?", ["m/s^2", "kg", "mol", "byte"], 0],
+					["Lực ma sát thường có hướng ra sao?", ["Ngược xu hướng chuyển động tương đối", "Luôn hướng lên", "Luôn cùng trọng lực", "Không có hướng"], 0],
+					["Khi giải bài Cơ học, điều nào quan trọng?", ["Chọn hệ quy chiếu và chiều dương", "Đổi role", "Mua avatar", "Ẩn script"], 0],
+					["Câu hỏi nào đúng trọng tâm Vật lý?", ["Vì sao cần phân tích lực?", "Mol là gì?", "Khóa ngoại là gì?", "Parabol mở lên khi nào?"], 0],
+					[`Bài "${script.title}" nên kiểm tra năng lực nào?`, ["Hiểu hiện tượng, đơn vị và công thức", "Nhớ mật khẩu", "Chọn avatar", "Quản lý user"], 0]
+				],
+				chemistry: [
+					["Công thức tính số mol từ khối lượng là gì?", ["n = m / M", "F = m.a", "x = -b/2a", "O(n)"], 0],
+					["Số Avogadro xấp xỉ bằng bao nhiêu?", ["6,022 x 10^23", "3,14", "9,8", "2,718"], 0],
+					["Khối lượng mol thường có đơn vị gì?", ["g/mol", "N", "m/s", "byte"], 0],
+					["Khi cân bằng phương trình hóa học, ta thay đổi gì?", ["Hệ số trước chất", "Chỉ số nguyên tử trong công thức", "Tên nguyên tố", "Khối lượng electron"], 0],
+					["Trước khi tính theo phương trình phản ứng cần làm gì?", ["Cân bằng phương trình", "Tìm đỉnh parabol", "Vẽ sơ đồ lực", "Viết API"], 0],
+					["Dung dịch gồm những thành phần nào?", ["Chất tan và dung môi", "Lực và gia tốc", "Input và output", "Đỉnh và trục"], 0],
+					["Định luật bảo toàn khối lượng nói gì?", ["Tổng khối lượng trước và sau phản ứng bằng nhau", "Token không hết hạn", "Điểm luôn tăng", "Parabol mở lên"], 0],
+					["Câu hỏi nào đúng trọng tâm Hóa học?", ["Tính mol từ khối lượng thế nào?", "Gia tốc là gì?", "JWT là gì?", "Trục đối xứng là gì?"], 0],
+					["Nếu thiếu khối lượng mol M, nên làm gì?", ["Tra bảng tuần hoàn", "Tính vận tốc", "Đổi avatar", "Tạo role admin"], 0],
+					[`Bài "${script.title}" cần chú trọng điều gì?`, ["Đơn vị, số mol và tỉ lệ phản ứng", "Màu giao diện", "Số lần click", "Tên giáo viên"], 0]
+				],
+				cs: [
+					["Thuật toán là gì?", ["Dãy bước rõ ràng để giải quyết vấn đề", "Một loại lực", "Một loại mol", "Một dạng parabol"], 0],
+					["Trước khi viết code nên xác định gì?", ["Input và output", "Hóa trị", "Trọng lực", "Tung độ đỉnh"], 0],
+					["Cấu trúc lặp dùng để làm gì?", ["Lặp lại thao tác theo điều kiện", "Cân bằng phản ứng", "Tính lực", "Vẽ parabol"], 0],
+					["Độ phức tạp O(n) thường mô tả điều gì?", ["Thời gian tăng tuyến tính theo n", "Số mol", "Độ lớn lực", "Hướng parabol"], 0],
+					["Khóa ngoại trong database dùng để làm gì?", ["Liên kết bảng", "Tăng streak", "Mua avatar", "Đổi mật khẩu"], 0],
+					["JWT dùng để làm gì?", ["Duy trì trạng thái đăng nhập", "Tính số mol", "Tính gia tốc", "Tìm đỉnh"], 0],
+					["RBAC nghĩa là gì?", ["Phân quyền theo vai trò", "Một công thức hóa học", "Một định luật vật lý", "Một dạng hàm số"], 0],
+					["Câu hỏi nào đúng trọng tâm Tin học?", ["Thiết kế thuật toán tìm kiếm thế nào?", "Mol là gì?", "Lực tổng hợp là gì?", "Delta âm nghĩa là gì?"], 0],
+					["Khi thuật toán sai, nên làm gì?", ["Test bằng ví dụ nhỏ và trường hợp biên", "Xóa database", "Bỏ input", "Đổi môn học"], 0],
+					[`Bài "${script.title}" nên rèn kỹ năng nào?`, ["Phân tích bài toán và kiểm thử", "Cân bằng phản ứng", "Đọc lực kế", "Tìm trục đối xứng"], 0]
+				]
+			};
+			return banks[subjectId] || banks.cs;
+		}
+
+		function openLesson(scriptId) {
+			currentLesson = state.scripts.find(s => s.id === scriptId);
+			currentStep = 0;
+			const subject = subjectById(currentLesson.subjectId);
+			document.getElementById("lessonTitle").textContent = currentLesson.title;
+			document.getElementById("lessonMeta").textContent = subject.name + " • " + currentLesson.topic + " • Lớp " + currentLesson.grade;
+			document.getElementById("lessonModal").classList.add("show");
+			renderLessonStep();
+		}
+
+		function renderLessonStep() {
+			if (!currentLesson) return;
+			document.getElementById("stepTitle").textContent = "Bước " + (currentStep + 1) + "/" + currentLesson.steps.length;
+			document.getElementById("stepContent").textContent = currentLesson.steps[currentStep];
+			document.getElementById("lessonProgress").style.width = Math.round(((currentStep + 1) / currentLesson.steps.length) * 100) + "%";
+			document.getElementById("stepVideo").innerHTML = currentStep === 0 && currentLesson.videoUrl ? `
+				<div class="video-box"><iframe src="${currentLesson.videoUrl}" title="Video hướng dẫn" allowfullscreen></iframe></div>
+			` : "";
+		}
+
+		function nextStep() {
+			if (!currentLesson) return;
+			if (currentStep < currentLesson.steps.length - 1) {
+				currentStep++;
+				updateProgress(currentLesson, "in_progress", Math.round((currentStep / currentLesson.steps.length) * 100));
+				renderLessonStep();
+			} else {
+				completeScript();
+			}
+		}
+
+		function previousStep() {
+			if (currentStep > 0) {
+				currentStep--;
+				renderLessonStep();
+			}
+		}
+
+		function completeScript() {
+			if (!currentLesson) return;
+			openQuiz(currentLesson);
+		}
+
+		function openQuiz(script) {
+			currentQuiz = script;
+			document.getElementById("quizTitle").textContent = "Kiểm tra cuối bài: " + script.title;
+			document.getElementById("quizMeta").textContent = "10 câu hỏi trắc nghiệm. Cần nộp quiz để hoàn thành bài.";
+			document.getElementById("quizQuestions").innerHTML = script.quiz.map((q, index) => `
+				<div class="question-card">
+					<strong>Câu ${index + 1}. ${q.question}</strong>
+					${q.choices.map((choice, choiceIndex) => `
+						<label class="choice">
+							<input type="radio" name="${q.id}" value="${choiceIndex}">
+							${choice}
+						</label>
+					`).join("")}
+				</div>
+			`).join("");
+			document.getElementById("lessonModal").classList.remove("show");
+			document.getElementById("quizModal").classList.add("show");
+		}
+
+		function submitQuiz() {
+			if (!currentQuiz) return;
+			let correct = 0;
+			currentQuiz.quiz.forEach(q => {
+				const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+				if (selected && Number(selected.value) === q.answer) correct++;
+			});
+			const score = correct * 10;
+			updateProgress(currentQuiz, "completed", 100, score);
+			const user = currentUser();
+			const bonus = score >= 80 ? 80 : score >= 50 ? 50 : 25;
+			user.points += bonus;
+			updateDailyStreak(user);
+			user.quizResults[currentQuiz.id] = { score, correct, total: 10, at: new Date().toISOString() };
+			user.activity.unshift(`Hoàn thành quiz "${currentQuiz.title}" với ${score}/100 điểm, nhận ${bonus} điểm tích lũy.`);
+			save();
+			closeQuiz();
+			renderApp();
+			alert(`Bạn đúng ${correct}/10 câu. Điểm quiz: ${score}/100. Streak hiện tại: ${user.streak} ngày.`);
+		}
+
+		function closeQuiz() {
+			document.getElementById("quizModal").classList.remove("show");
+			currentQuiz = null;
+			closeLesson();
+		}
+
+		function updateDailyStreak(user) {
+			const today = todayKey();
+			if (user.lastStudyDate === today) return;
+			if (user.lastStudyDate === yesterdayKey()) {
+				user.streak += 1;
+			} else {
+				user.streak = 1;
+			}
+			user.lastStudyDate = today;
+			user.bestStreak = Math.max(user.bestStreak || 0, user.streak);
+		}
+
+		function updateProgress(script, status, percent, score) {
+			const user = currentUser();
+			user.progress[script.id] = {
+				status,
+				percent,
+				score: score || progressFor(user, script.id).score || 0,
+				lastAccessed: new Date().toISOString()
+			};
+			save();
+		}
+
+		function closeLesson() {
+			document.getElementById("lessonModal").classList.remove("show");
+			currentLesson = null;
+			currentStep = 0;
+		}
+
+		function renderMentor() {
+			const subject = subjectById(activeSubjectId);
+			const user = currentUser();
+			document.getElementById("mentorContext").textContent = "Ngữ cảnh hiện tại: " + subject.name + ". AI sẽ ưu tiên trả lời trong phạm vi môn này.";
+			const items = user.qa.filter(q => q.subjectId === activeSubjectId).slice(-20);
+			document.getElementById("qaBox").innerHTML = items.length ? items.map(q => `
+				<div class="qa-msg user"><strong>Bạn:</strong> ${q.question}</div>
+				<div class="qa-msg ai"><strong>AI:</strong> ${q.answer}</div>
+			`).join("") : `<div class="empty">Chưa có câu hỏi trong môn ${subject.name}.</div>`;
+		}
+
+		async function askMentor() {
+			const input = document.getElementById("qaInput");
+			const question = input.value.trim();
+			if (!question) return;
+			const user = currentUser();
+			const answer = await mentorAnswer(question, activeSubjectId);
+			user.qa.push({ subjectId: activeSubjectId, question, answer, at: new Date().toISOString() });
+			user.points += 5;
+			user.activity.unshift("Đặt câu hỏi AI Mentor trong môn " + subjectById(activeSubjectId).name + ".");
+			input.value = "";
+			save();
+			renderApp();
+		}
+
+		async function mentorAnswer(question, subjectId) {
+			const backendAnswer = await askBackendMentor(question, subjectId);
+			if (backendAnswer) return backendAnswer;
+			const q = question.toLowerCase();
+			const subject = subjectById(subjectId);
+			const model = document.getElementById("gptModel") ? document.getElementById("gptModel").value : "gpt-4.1-mini";
+			const endpoint = document.getElementById("gptEndpoint") ? document.getElementById("gptEndpoint").value : "/api/ai/mentor";
+			const activeScripts = scriptsForSubject(subjectId).slice(0, 3).map(s => s.title).join(", ");
+			const outOfContext = {
+				math: ["mol", "newton", "database", "thuật toán", "algorithm"],
+				physics: ["parabol", "mol", "database", "sql"],
+				chemistry: ["parabol", "newton", "vector", "database"],
+				cs: ["parabol", "mol", "newton", "hóa trị"]
+			};
+			if ((outOfContext[subjectId] || []).some(word => q.includes(word))) {
+				return "Câu hỏi này có vẻ lệch khỏi môn " + subject.name + ". Hãy chuyển môn phù hợp trên thanh chọn môn để AI dùng đúng ngữ cảnh.";
+			}
+			if (q.includes("giải") || q.includes("làm hộ") || q.includes("đáp án")) {
+				return `Mình sẽ hướng dẫn từng bước thay vì làm hộ toàn bộ. Ngữ cảnh gửi tới GPT production: model=${model}, endpoint=${endpoint}, subject=${subject.name}, scripts liên quan=${activeScripts}. Bước 1: xác định dữ kiện. Bước 2: chọn công thức/khái niệm. Bước 3: tự thử một ví dụ nhỏ, mình sẽ kiểm tra tiếp.`;
+			}
+			if (q.includes("video") || q.includes("xem")) {
+				return `Trong môn ${subject.name}, hãy mở Script trong thư viện. Video hướng dẫn nằm ở bước đầu tiên của bài. Nếu triển khai thật, backend có thể lấy video từ YouTube Data API, Khan Academy hoặc MIT OCW rồi gắn vào từng Script.`;
+			}
+			if (q.includes("lộ trình") || q.includes("học gì trước")) {
+				return `Bạn nên vào mục Lộ trình học. Hệ thống sắp xếp bài theo độ khó và lớp, đồng thời có thể import kiến thức từ Khan Academy, OpenStax, CK-12 và MIT OCW.`;
+			}
+			const answers = {
+				math: "Trong Toán, hãy xác định dữ kiện, công thức liên quan rồi biến đổi từng bước. Nếu là hàm bậc hai, ưu tiên tìm a, b, c, đỉnh và trục đối xứng. Bạn có thể gửi bài cụ thể, mình sẽ gợi ý bước tiếp theo.",
+				physics: "Trong Vật lý, hãy vẽ sơ đồ lực, chọn hệ quy chiếu, đổi đơn vị chuẩn rồi mới áp dụng công thức như F = m.a. Nếu có nhiều lực, hãy tính hợp lực trước.",
+				chemistry: "Trong Hóa học, hãy xác định chất, số mol, khối lượng mol và tỉ lệ phản ứng trước khi tính toán. Nếu là phương trình phản ứng, cân bằng hệ số trước.",
+				cs: "Trong Tin học, hãy mô tả input, output, các bước xử lý và kiểm tra thuật toán bằng ví dụ nhỏ trước khi viết code. Mình có thể giúp bạn viết giả mã từng bước."
+			};
+			return `${answers[subjectId] || "Hãy chọn môn học để AI Mentor trả lời chính xác hơn."} Khi tích hợp thật, câu hỏi này sẽ được gửi qua ${endpoint} tới ${model} cùng JWT user và RBAC context.`;
+		}
+
+		async function askBackendMentor(question, subjectId) {
+			if (!session || !session.serverToken || !location.protocol.startsWith("http")) return "";
+			try {
+				const response = await fetch("/api/ai/mentor", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						"Authorization": "Bearer " + session.serverToken
+					},
+					body: JSON.stringify({
+						question,
+						subjectId,
+						scriptId: currentLesson ? currentLesson.id : null
+					})
+				});
+				if (!response.ok) return "";
+				const data = await response.json();
+				return data.answer ? `${data.answer}\n\nNguồn AI: ${data.provider}.` : "";
+			} catch (error) {
+				console.warn("Backend AI skipped:", error.message);
+				return "";
+			}
+		}
+
+		function createScript() {
+			if (!can("teacher")) return alert("Bạn không có quyền tạo Script.");
+			const subjectId = document.getElementById("scriptSubject").value;
+			const grade = Number(document.getElementById("scriptGrade").value);
+			const difficulty = document.getElementById("scriptDifficulty").value;
+			const topic = document.getElementById("scriptTopic").value.trim();
+			const title = document.getElementById("scriptTitle").value.trim();
+			const videoUrl = document.getElementById("scriptVideo").value.trim() || defaultVideoFor(subjectId);
+			const content = document.getElementById("scriptContent").value.trim();
+			if (!subjectId || !topic || !title || !content) return alert("Vui lòng nhập đủ thông tin Script.");
+			const steps = content.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+			const script = {
+				id: uid("script"),
+				subjectId,
+				grade,
+				topic,
+				title,
+				difficulty,
+				status: "published",
+				createdBy: currentUser().id,
+				source: "Teacher Upload",
+				videoUrl,
+				steps
+			};
+			script.quiz = buildQuiz(script);
+			state.scripts.push(script);
+			currentUser().activity.unshift("Tạo Script mới: " + title + ".");
+			save();
+			document.getElementById("scriptTopic").value = "";
+			document.getElementById("scriptTitle").value = "";
+			document.getElementById("scriptVideo").value = "";
+			document.getElementById("scriptContent").value = "";
+			renderApp();
+			alert("Đã tạo Script và gắn vào môn học.");
+		}
+
+		function renderTeacher() {
+			if (!can("teacher")) return;
+			const students = state.users.filter(u => u.role === "student");
+			document.getElementById("teacherReport").innerHTML = students.map(student => {
+				const completed = Object.values(student.progress).filter(p => p.status === "completed").length;
+				return `<tr><td>${student.name}<br><small>${student.email}</small></td><td>${student.role}</td><td>${completed}/${state.scripts.length}</td><td>${student.points}</td></tr>`;
+			}).join("") || `<tr><td colspan="4">Chưa có học sinh.</td></tr>`;
+
+			document.getElementById("teacherScripts").innerHTML = state.scripts.map(script => {
+				const subject = subjectById(script.subjectId);
+				return `
+					<div class="card" style="margin-bottom:10px;">
+						<h3>${script.title}</h3>
+						<p>${subject.name} • ${script.topic} • Lớp ${script.grade} • ${labelDifficulty(script.difficulty)} • ${script.source || "Streaks Core"}</p>
+					</div>
+				`;
+			}).join("");
+
+			document.getElementById("teacherAssignments").innerHTML = state.assignments.length ? state.assignments.map(item => {
+				const subject = subjectById(item.subjectId);
+				const submissions = state.users.filter(user => user.assignmentSubmissions && user.assignmentSubmissions[item.id]).length;
+				return `
+					<div class="card" style="margin-bottom:10px;">
+						<h3>${item.title}</h3>
+						<p>${subject ? subject.name : "Tất cả môn"} • File: ${item.fileName || "Không có"} • ${submissions} lượt nộp</p>
+						<p>${item.description}</p>
+					</div>
+				`;
+			}).join("") : `<div class="empty">Chưa có bài tập nào được tải lên.</div>`;
+		}
+
+		function createAssignment() {
+			if (!can("teacher")) return alert("Bạn không có quyền tải bài tập.");
+			const title = document.getElementById("assignmentTitle").value.trim();
+			const subjectId = document.getElementById("assignmentSubject").value;
+			const dueDate = document.getElementById("assignmentDue").value;
+			const description = document.getElementById("assignmentDesc").value.trim();
+			const fileInput = document.getElementById("assignmentFile");
+			const fileName = fileInput.files[0] ? fileInput.files[0].name : "";
+			if (!title || !description) return alert("Vui lòng nhập tiêu đề và mô tả bài tập.");
+			state.assignments.push({
+				id: uid("assignment"),
+				title,
+				subjectId,
+				dueDate,
+				description,
+				fileName,
+				teacherId: currentUser().id,
+				createdAt: new Date().toISOString()
+			});
+			currentUser().activity.unshift("Đã tải bài tập lên: " + title + ".");
+			save();
+			document.getElementById("assignmentTitle").value = "";
+			document.getElementById("assignmentDue").value = "";
+			document.getElementById("assignmentDesc").value = "";
+			document.getElementById("assignmentFile").value = "";
+			renderApp();
+			alert("Đã tải bài tập lên cho học sinh.");
+		}
+
+		function renderAdmin() {
+			if (!can("admin")) return;
+			document.getElementById("userTable").innerHTML = `
+				<table>
+					<thead><tr><th>User</th><th>Role</th><th>Hành động</th></tr></thead>
+					<tbody>
+						${state.users.map(user => `
+							<tr>
+								<td>${user.name}<br><small>${user.email}</small></td>
+								<td>
+									<select onchange="changeRole('${user.id}', this.value)">
+										<option value="student" ${user.role === "student" ? "selected" : ""}>student</option>
+										<option value="teacher" ${user.role === "teacher" ? "selected" : ""}>teacher</option>
+										<option value="admin" ${user.role === "admin" ? "selected" : ""}>admin</option>
+									</select>
+								</td>
+								<td><button class="btn secondary" onclick="invalidateTokens('${user.id}')">Thu hồi token</button></td>
+							</tr>
+						`).join("")}
+					</tbody>
+				</table>
+			`;
+
+			document.getElementById("moderationList").innerHTML = state.scripts.map(script => `
+				<div class="card" style="margin-bottom:10px;">
+					<strong>${script.title}</strong>
+					<p>Trạng thái: ${script.status}</p>
+					<div class="toolbar">
+						<button class="btn secondary" onclick="setScriptStatus('${script.id}', 'published')">Duyệt</button>
+						<button class="btn danger" onclick="setScriptStatus('${script.id}', 'archived')">Ẩn</button>
+					</div>
+				</div>
+			`).join("");
+		}
+
+		function changeRole(userId, role) {
+			if (!can("admin")) return;
+			const user = state.users.find(u => u.id === userId);
+			user.role = role;
+			user.tokenVersion += 1;
+			currentUser().activity.unshift("Admin đổi role của " + user.email + " thành " + role + ".");
+			save();
+			renderApp();
+		}
+
+		function invalidateTokens(userId) {
+			const user = state.users.find(u => u.id === userId);
+			user.tokenVersion += 1;
+			save();
+			alert("Đã tăng token_version. Trong backend thật, JWT cũ sẽ bị vô hiệu hóa.");
+		}
+
+		function setScriptStatus(scriptId, status) {
+			const script = state.scripts.find(s => s.id === scriptId);
+			script.status = status;
+			save();
+			renderApp();
+		}
+
+		function addSubject() {
+			if (!can("admin")) return;
+			const name = document.getElementById("newSubjectName").value.trim();
+			if (!name) return alert("Nhập tên môn học.");
+			state.subjects.push({ id: uid("subject"), name, color: "#334155" });
+			document.getElementById("newSubjectName").value = "";
+			save();
+			renderApp();
+		}
+
+		function resetDemo() {
+			if (!confirm("Reset toàn bộ dữ liệu demo?")) return;
+			localStorage.removeItem(STORAGE_KEY);
+			location.reload();
+		}
+
+		window.addEventListener("load", async () => {
+			load();
+			await ensureSeedUsers();
+			await ensurePersistentAdminAccount();
+			if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+				navigator.serviceWorker.register("/service-worker.js").catch(error => {
+					console.warn("Service worker skipped:", error.message);
+				});
+			}
+		});
+	</script>
+</body>
+</html>
